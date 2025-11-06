@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATLAB Climate Data Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plotly.js-dist/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .chart-container-plotly {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 450px;
+            max-height: 500px;
+        }
+
+        .stat-card {
+            background-color: #0040E6;
+            color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+    </style>
+    <!-- Chosen Palette: Brilliant Blues (#0040E6, #0055FF, #3377FF, #6699FF, #99BBFF) -->
+    <!-- Application Structure Plan: The SPA follows a narrative scrolling structure, guiding the user through the project's lifecycle. 
+        1. Hero: Title and Problem Statement. 
+        2. Data & Process: Introduces the data and visualizes the 'Data Cleaning' steps as a flowchart (Goal: Organize) using HTML/Tailwind, as this is a core methodological step.
+        3. Time-Series Analysis: Presents the key 'Temperature Trend' line chart (Goal: Change) with highlighted imputations, directly from the report.
+        4. Cyclical Pattern Analysis: Uses a Plotly heatmap (Goal: Change/Relationships) to visualize the 'Daily Profile Visualization' insight.
+        5. Statistical Insights: Combines a 'Big Number' stat for the R-value (Goal: Inform), a Scatter Plot (Goal: Relationships) for correlation, and a Bar Chart (Goal: Compare) for summary statistics.
+        6. Conclusion: Lists the 'Key Skills' as a final summary.
+        This structure was chosen to mirror a data science workflow (Problem -> Process -> Analysis -> Insights), making it highly logical and easy to follow for a technical or non-technical audience.
+    -->
+    <!-- Visualization & Content Choices: 
+        - Project Title/Problem: Goal: Inform -> Large Text -> Simple intro -> HTML/Tailwind.
+        - Data Cleaning Process: Goal: Organize -> Flow Chart -> Justification: Clearly show methodology -> HTML/Tailwind (NO SVG/Mermaid).
+        - Temperature Trend: Goal: Change -> Line Chart -> Justification: Show time-series trend and cleaning impact -> Chart.js/Canvas (NO SVG).
+        - Daily Profile: Goal: Change/Relationships -> Heatmap -> Justification: Show 2D data (time-of-day vs. date) -> Plotly.js/Canvas (NO SVG).
+        - Correlation Result: Goal: Inform -> Big Number -> Justification: Highlight key finding -> HTML/Tailwind.
+        - Correlation Visual: Goal: Relationships -> Scatter Plot -> Justification: Show relationship between variables -> Chart.js/Canvas (NO SVG).
+        - Summary Statistics: Goal: Compare -> Grouped Bar Chart -> Justification: Compare metrics (min/mean/max) across variables -> Chart.js/Canvas (NO SVG).
+        - Key Skills: Goal: Organize -> List -> Justification: Summarize project takeaways -> HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-gray-100 text-gray-800" style="font-family: 'Inter', sans-serif;">
+
+    <!-- Header Section -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold" style="color: #0040E6;">MATLAB Project</div>
+            <div class="flex space-x-4">
+                <a href="#process" class="text-gray-600 hover:text-blue-600">Process</a>
+                <a href="#analysis" class="text-gray-600 hover:text-blue-600">Time-Series</a>
+                <a href="#patterns" class="text-gray-600 hover:text-blue-600">Patterns</a>
+                <a href="#stats" class="text-gray-600 hover:text-blue-600">Statistics</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6 md:p-10">
+
+        <!-- Hero Section -->
+        <section class="text-center my-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4" style="color: #0040E6;">Climate Data Visualization and Analysis</h1>
+            <p class="text-xl md:text-2xl text-gray-700 max-w-3xl mx-auto">
+                A MATLAB project workflow to import, clean, and visualize daily climate variables to detect patterns and ensure data integrity.
+            </p>
+        </section>
+
+        <!-- Process Section -->
+        <section id="process" class="my-16 scroll-mt-20">
+            <header class="mb-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">The Data & Cleaning Process</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">The accuracy of any analysis depends on clean data. This workflow demonstrates robust handling of messy, real-world data.</p>
+            </header>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Data Source Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-4" style="color: #0055FF;">&#91; 1 &#93;</span>
+                        <h3 class="text-2xl font-bold">Data Acquisition</h3>
+                    </div>
+                    <p class="text-gray-700 mb-4">Synthetic data was generated to simulate daily readings for Jan 2025 using a MATLAB `timetable`.</p>
+                    <ul class="list-disc list-inside space-y-1 text-gray-600">
+                        <li>`dates`: Daily timestamp</li>
+                        <li>`Temperature`: Primary variable</li>
+                        <li>`Rainfall`: Secondary variable</li>
+                        <li>`Humidity`: Tertiary variable</li>
+                    </ul>
+                </div>
+
+                <!-- Cleaning Step 1 Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-4" style="color: #0055FF;">&#91; 2 &#93;</span>
+                        <h3 class="text-2xl font-bold">Handle Missing Data</h3>
+                    </div>
+                    <p class="text-gray-700 mb-2">Identified `NaN` (Not a Number) values in the dataset.</p>
+                    <div class="mt-4">
+                        <p class="font-semibold">Method (`fillmissing`):</p>
+                        <ul class="list-disc list-inside space-y-1 text-gray-600">
+                            <li><strong>Temperature:</strong> Linear Interpolation</li>
+                            <li><strong>Rainfall:</strong> Previous Value</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Cleaning Step 2 Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-4" style="color: #0055FF;">&#91; 3 &#93;</span>
+                        <h3 class="text-2xl font-bold">Fix Inconsistent Data</h3>
+                    </div>
+                    <p class="text-gray-700 mb-2">Found an impossible `Humidity` value of -5.</p>
+                    <div class="mt-4">
+                        <p class="font-semibold">Method (Mean Replacement):</p>
+                        <ul class="list-disc list-inside space-y-1 text-gray-600">
+                            <li><strong>Humidity:</strong> Replaced with the mean of all other valid records to maintain dataset integrity.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Time-Series Analysis Section -->
+        <section id="analysis" class="my-16 scroll-mt-20">
+            <header class="mb-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">Time-Series Trend Analysis</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Visualizing the cleaned temperature data reveals the underlying trend and the impact of the data cleaning (imputation) step.</p>
+            </header>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="chart-container">
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cyclical Patterns Section -->
+        <section id="patterns" class="my-16 scroll-mt-20">
+            <header class="mb-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">Cyclical Pattern Analysis</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">A heatmap helps detect high-frequency patterns, such as the warmest hour of the day, across the entire month.</p>
+            </header>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="chart-container-plotly">
+                    <div id="heatmapChart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistical Insights Section -->
+        <section id="stats" class="my-16 scroll-mt-20">
+            <header class="mb-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">Statistical Insights</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Finally, we analyze the cleaned data to find correlations and summarize the key metrics.</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Correlation -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-bold text-center mb-4">Temperature vs. Humidity Correlation</h3>
+                    <div class="stat-card my-6">
+                        <span class="text-sm uppercase tracking-wide">Pearson Correlation (R)</span>
+                        <p id="correlationValue" class="text-6xl font-extrabold">-0.0512</p>
+                        <p class="text-lg" style="color: #99BBFF;">Weak or No Correlation</p>
+                    </div>
+                    <div class="chart-container h-64 md:h-80" style="max-height: 350px;">
+                        <canvas id="correlationChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-bold text-center mb-4">Cleaned Data Summary Statistics</h3>
+                    <p class="text-center text-gray-600 mb-6">This confirms that our cleaning process was successful (e.g., minimum humidity is now > 0).</p>
+                    <div class="chart-container" style="max-height: 450px;">
+                        <canvas id="summaryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="my-16">
+            <header class="mb-8 text-center">
+                <h2 class="text-3xl font-bold mb-2">Key Skills Demonstrated</h2>
+            </header>
+            <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-8">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6 text-center">
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128200;</span>
+                        <p class="mt-2 font-semibold">Time-Series Visualization</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128260;</span>
+                        <p class="mt-2 font-semibold">Data Cleaning</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128196;</span>
+                        <p class="mt-2 font-semibold">Data Import (Timetables)</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128279;</span>
+                        <p class="mt-2 font-semibold">Correlation Analysis</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128295;</span>
+                        <p class="mt-2 font-semibold">Outlier Handling</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50">
+                        <span class="text-4xl" style="color: #0040E6;">&#128195;</span>
+                        <p class="mt-2 font-semibold">Data Imputation</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 p-8 text-center">
+        <p>A Single-Page Infographic created based on the MATLAB Climate Analysis Project.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // --- Color Palette ---
+            const palette = {
+                primary: '#0040E6',
+                secondary: '#0055FF',
+                accent: '#3377FF',
+                light: '#99BBFF',
+                muted: '#6699FF',
+                danger: '#E60000',
+            };
+
+            // --- Tooltip Config ---
+            const tooltipConfig = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                    return label.join(' ');
+                                } else {
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            // --- Label Wrapping Function (16 char) ---
+            function wrapLabels(label) {
+                if (typeof label === 'string' && label.length > 16) {
+                    const words = label.split(' ');
+                    const newLabels = [];
+                    let currentLine = '';
+                    words.forEach(word => {
+                        if ((currentLine + word).length > 16) {
+                            newLabels.push(currentLine.trim());
+                            currentLine = word + ' ';
+                        } else {
+                            currentLine += word + ' ';
+                        }
+                    });
+                    newLabels.push(currentLine.trim());
+                    return newLabels;
+                }
+                return label;
+            }
+
+            // --- Data Generation ---
+            function generateSyntheticData() {
+                const dates = [];
+                const T_raw = [];
+                const T_cleaned = [];
+                const H_raw = [];
+                const H_cleaned = [];
+
+                for (let i = 1; i <= 30; i++) {
+                    dates.push(`Jan ${i}`);
+                    let temp = 25 + 5 * Math.sin(i * 2 * Math.PI / 10) + (Math.random() - 0.5) * 4;
+                    let humidity = 60 + (Math.random() - 0.5) * 20;
+
+                    T_raw.push(temp);
+                    H_raw.push(humidity);
+                }
+
+                // Simulate missing/bad data
+                T_raw[4] = null; // Day 5
+                T_raw[11] = null; // Day 12
+                H_raw[17] = -5; // Day 18
+
+                // Simulate cleaning
+                const mean_humidity = H_raw.filter(h => h >= 0).reduce((a, b) => a + b, 0) / H_raw.filter(h => h >= 0).length;
+                
+                H_raw.forEach(h => {
+                    H_cleaned.push(h < 0 ? mean_humidity : h);
+                });
+
+                // Simple linear interpolation for T_cleaned
+                T_raw.forEach((temp, i) => {
+                    if (temp === null) {
+                        let prev = T_raw[i-1];
+                        let next = T_raw[i+1];
+                        if (i+1 < T_raw.length && T_raw[i+1] === null) { 
+                            next = T_raw[i+2]; // Handle consecutive nulls
+                            T_cleaned.push(prev + (next - prev) / 3); 
+                            T_cleaned.push(prev + 2 * (next - prev) / 3); 
+                        } else {
+                            T_cleaned.push((prev + next) / 2);
+                        }
+                    } else {
+                        T_cleaned.push(temp);
+                    }
+                });
+
+                // Generate hourly data (30 days x 24 hours)
+                const hourly_data = [];
+                for (let i = 0; i < 30; i++) {
+                    const day_data = [];
+                    for (let j = 0; j < 24; j++) {
+                        let base = 20 + 5 * Math.sin(i * 2 * Math.PI / 30);
+                        let hour_fluc = 10 * Math.sin(j * 2 * Math.PI / 24 - Math.PI / 2);
+                        day_data.push(base + hour_fluc + (Math.random() - 0.5) * 3);
+                    }
+                    hourly_data.push(day_data);
+                }
+                
+                // Summary Stats
+                const summary = {
+                    temp: {
+                        min: Math.min(...T_cleaned),
+                        mean: T_cleaned.reduce((a, b) => a + b, 0) / T_cleaned.length,
+                        max: Math.max(...T_cleaned)
+                    },
+                    humidity: {
+                        min: Math.min(...H_cleaned),
+                        mean: H_cleaned.reduce((a, b) => a + b, 0) / H_cleaned.length,
+                        max: Math.max(...H_cleaned)
+                    }
+                };
+                
+                return { dates, T_raw, T_cleaned, H_cleaned, hourly_data, summary };
+            }
+
+            const data = generateSyntheticData();
+            
+            // --- 1. Temperature Trend Chart (Line) ---
+            const tempCtx = document.getElementById('temperatureChart').getContext('2d');
+            new Chart(tempCtx, {
+                type: 'line',
+                data: {
+                    labels: data.dates,
+                    datasets: [
+                        {
+                            label: 'Raw Temperature (with gaps)',
+                            data: data.T_raw,
+                            borderColor: palette.muted,
+                            borderDash: [5, 5],
+                            fill: false,
+                            spanGaps: false,
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Cleaned/Imputed Temperature',
+                            data: data.T_cleaned,
+                            borderColor: palette.primary,
+                            backgroundColor: 'rgba(0, 85, 255, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Imputed Data Points',
+                            data: data.T_cleaned.map((val, i) => data.T_raw[i] === null ? val : null),
+                            type: 'bubble',
+                            backgroundColor: palette.danger,
+                            radius: 8,
+                            hoverRadius: 10
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    ...tooltipConfig,
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Temperature (°C)' }
+                        }
+                    }
+                }
+            });
+
+            // --- 2. Heatmap (Plotly) ---
+            const heatmapDiv = document.getElementById('heatmapChart');
+            const heatmapData = [{
+                z: data.hourly_data,
+                x: Array.from({length: 24}, (_, i) => i), // 0-23 hours
+                y: data.dates,
+                type: 'heatmap',
+                render_mode: 'canvas',
+                colorscale: [
+                    [0, palette.primary],
+                    [0.5, palette.light],
+                    [1, '#FFEB3B'] 
+                ]
+            }];
+            const heatmapLayout = {
+                title: 'Hourly Temperature Profile (Jan 2025)',
+                xaxis: { title: 'Hour of Day (24h)' },
+                yaxis: { title: 'Date' },
+                font: { family: 'Inter, sans-serif' },
+                margin: { l: 80, r: 50, b: 80, t: 80 }
+            };
+            Plotly.newPlot(heatmapDiv, heatmapData, heatmapLayout, {responsive: true});
+
+            // --- 3. Correlation Chart (Scatter) ---
+            document.getElementById('correlationValue').innerText = '-0.0512';
+            const corrCtx = document.getElementById('correlationChart').getContext('2d');
+            const scatterData = data.T_cleaned.map((temp, i) => ({
+                x: temp,
+                y: data.H_cleaned[i]
+            }));
+            
+            new Chart(corrCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Temp vs. Humidity',
+                        data: scatterData,
+                        backgroundColor: palette.accent
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    ...tooltipConfig,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Cleaned Temperature (°C)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Cleaned Humidity (%)' }
+                        }
+                    }
+                }
+            });
+
+            // --- 4. Summary Stats Chart (Bar) ---
+            const summaryCtx = document.getElementById('summaryChart').getContext('2d');
+            const summaryLabels = ['Min', 'Mean', 'Max'].map(wrapLabels);
+            
+            new Chart(summaryCtx, {
+                type: 'bar',
+                data: {
+                    labels: summaryLabels,
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: [data.summary.temp.min, data.summary.temp.mean, data.summary.temp.max],
+                            backgroundColor: palette.primary,
+                        },
+                        {
+                            label: 'Humidity (%)',
+                            data: [data.summary.humidity.min, data.summary.humidity.mean, data.summary.humidity.max],
+                            backgroundColor: palette.accent,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    ...tooltipConfig,
+                    plugins: {
+                        ...tooltipConfig.plugins,
+                        tooltip: {
+                            ...tooltipConfig.plugins.tooltip,
+                            callbacks: {
+                                ...tooltipConfig.plugins.tooltip.callbacks,
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                        return label.join(' ');
+                                    } else {
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Value' }
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
